@@ -246,4 +246,26 @@ return [
     |
     */
     'theme' => 'dark',
+
+    /*
+    |--------------------------------------------------------------------------
+    | PDF Viewer
+    |--------------------------------------------------------------------------
+    | The page that shows the generated PDF (inline() and raw()).
+    |
+    | Supported formats:
+    | - NULL / empty: the package viewer (snawbar-invoice-template::pdf-viewer)
+    | - 'browser':    the raw PDF, shown by the browser's own viewer
+    | - View name:    'pdf.viewer' (a Blade view that receives $base64, $filename,
+    |                 $title, $dir, $theme, $favicon, $font, $fontFamily, $fontStack)
+    | - Callable:     [App\Support\PdfViewer::class, 'render']
+    | - Closure:      fn (string $pdf, array $data) => response($pdf, 200, [...])
+    |
+    | The callable receives the PDF bytes and the same data a view gets, and
+    | returns the response. useDefaultViewer() always returns the raw PDF.
+    | Prefer the [Class::class, 'method'] form so `php artisan config:cache`
+    | keeps working; closures cannot be cached.
+    |
+    */
+    'viewer' => NULL,
 ];

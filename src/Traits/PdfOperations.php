@@ -128,14 +128,23 @@ trait PdfOperations
         return sprintf('data:%s;base64,%s', $mime, base64_encode(file_get_contents($favicon)));
     }
 
+    public static function viewer(): mixed
+    {
+        $viewer = config('snawbar-invoice-template.viewer');
+
+        return match (TRUE) {
+            $viewer instanceof Closure, is_array($viewer) => $viewer,
+            is_string($viewer) && filled($viewer) => $viewer,
+            default => 'snawbar-invoice-template::pdf-viewer',
+        };
+    }
+
     public function inline()
     {
         $pdf = $this->render();
 
         if ($this->useDefaultViewer) {
-            return response($pdf)
-                ->header('Content-Type', 'application/pdf')
-                ->header('Content-Disposition', sprintf('inline; filename="%s"', $this->generateSecureFilename()));
+            return $this->browserViewerResponse($pdf);
         }
 
         return $this->renderViewer($pdf, $this->getContentTitle());
@@ -300,9 +309,20 @@ trait PdfOperations
 
     private function renderViewer(string $pdfBytes, $title): mixed
     {
+        $viewer = static::viewer();
+
+        return match (TRUE) {
+            $viewer === 'browser' => $this->browserViewerResponse($pdfBytes),
+            $viewer instanceof Closure, is_array($viewer) => call_user_func($viewer, $pdfBytes, $this->viewerData($pdfBytes, $title)),
+            default => response(view($viewer, $this->viewerData($pdfBytes, $title))->render())->header('Content-Type', 'text/html'),
+        };
+    }
+
+    private function viewerData(string $pdfBytes, $title): array
+    {
         $fontDetails = $this->resolveFontDetails();
 
-        $html = Blade::render('snawbar-invoice-template::pdf-viewer', [
+        return [
             'font' => $fontDetails['base64'],
             'fontFamily' => $fontDetails['family'],
             'fontStack' => $fontDetails['stack'],
@@ -312,9 +332,14 @@ trait PdfOperations
             'title' => $title,
             'favicon' => static::favicon(),
             'theme' => static::theme(),
-        ]);
+        ];
+    }
 
-        return response($html)->header('Content-Type', 'text/html');
+    private function browserViewerResponse(string $pdfBytes): mixed
+    {
+        return response($pdfBytes)
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', sprintf('inline; filename="%s"', $this->generateSecureFilename()));
     }
 
     private function render()
