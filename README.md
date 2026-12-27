@@ -573,7 +573,23 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 2. Install dependencies: `composer install`
 3. Run tests: `composer test`
 4. Check code style: `composer pint`
-5. Test the engine: `cargo test --release` in `engine/`; on Windows, `engine/build-release.ps1 <tag>` builds the release archives for every system
+5. Test the engine: `cargo test --release` in `engine/`
+
+### Releasing the Engine
+
+Run this on Windows, with your version in place of `5.0.0`. It needs Rust and Python, and downloads its other build tools the first time:
+
+```powershell
+.\engine\build-release.ps1 5.0.0
+```
+
+It builds the files for Linux, macOS and Windows and puts them in `dist/`. Then publish them as a GitHub release:
+
+```powershell
+gh release create 5.0.0 (Get-ChildItem dist).FullName --title 5.0.0 --generate-notes
+```
+
+`php artisan invoice-template:install` downloads the engine from the latest release. Keep the file names as they are, because the installer looks for them.
 
 ## Changelog
 
