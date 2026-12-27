@@ -37,7 +37,7 @@ A powerful Laravel package for generating professional PDF invoices with customi
 - **Custom font support** with font directory configuration
 - **Flexible middleware** for route protection
 - **Configurable table names** and route prefixes
-- **Cross-platform engine** (Linux on amd64 and arm64, Windows on amd64, macOS on amd64 and arm64)
+- **Cross-platform engine** (Linux and Windows, on amd64 and arm64)
 
 ### 🔒 **Security**
 - **Password protection** for template content modifications
@@ -583,7 +583,7 @@ Run this on Windows, with your version in place of `5.0.0`. It needs Rust and Py
 .\engine\build-release.ps1 5.0.0
 ```
 
-It builds the files for Linux, macOS and Windows and puts them in `dist/`. Then publish them as a GitHub release:
+It builds the 4 files for Linux and Windows and puts them in `dist/`. Then publish them as a GitHub release:
 
 ```powershell
 gh release create 5.0.0 (Get-ChildItem dist).FullName --title 5.0.0 --generate-notes

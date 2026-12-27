@@ -10,11 +10,9 @@ $TargetDir = Join-Path $EngineDir "target"
 $ToolsDir = Join-Path $TargetDir "tools"
 $Tar = Join-Path $env:SystemRoot "System32\tar.exe"
 
-$CrossTargets = @(
+$LinuxTargets = @(
     "x86_64-unknown-linux-musl",
-    "aarch64-unknown-linux-musl",
-    "x86_64-apple-darwin",
-    "aarch64-apple-darwin"
+    "aarch64-unknown-linux-musl"
 )
 $WindowsTarget = "x86_64-pc-windows-msvc"
 
@@ -22,8 +20,6 @@ $WindowsTarget = "x86_64-pc-windows-msvc"
 $Archives = @(
     @{ Name = "invoice-pdf_linux_amd64.tar.gz";  Target = "x86_64-unknown-linux-musl";  Binary = "invoice-pdf" },
     @{ Name = "invoice-pdf_linux_arm64.tar.gz";  Target = "aarch64-unknown-linux-musl"; Binary = "invoice-pdf" },
-    @{ Name = "invoice-pdf_darwin_amd64.tar.gz"; Target = "x86_64-apple-darwin";        Binary = "invoice-pdf" },
-    @{ Name = "invoice-pdf_darwin_arm64.tar.gz"; Target = "aarch64-apple-darwin";       Binary = "invoice-pdf" },
     @{ Name = "invoice-pdf_windows_amd64.zip";   Target = $WindowsTarget;               Binary = "invoice-pdf.exe" },
     @{ Name = "invoice-pdf_windows_arm64.zip";   Target = $WindowsTarget;               Binary = "invoice-pdf.exe" }
 )
@@ -51,9 +47,9 @@ try {
     $env:CARGO_TARGET_DIR = $TargetDir
     $env:INVOICE_PDF_VERSION = $Tag
 
-    Invoke-Checked "Adding the Rust targets" { rustup target add @CrossTargets $WindowsTarget }
+    Invoke-Checked "Adding the Rust targets" { rustup target add @LinuxTargets $WindowsTarget }
     Invoke-Checked "Building for Windows" { cargo build --release --locked --target $WindowsTarget }
-    Invoke-Checked "Building for Linux and macOS" { cargo zigbuild --release --locked @($CrossTargets | ForEach-Object { "--target"; $_ }) }
+    Invoke-Checked "Building for Linux" { cargo zigbuild --release --locked @($LinuxTargets | ForEach-Object { "--target"; $_ }) }
 
     if (Test-Path $DistDir) {
         Remove-Item -Recurse -Force $DistDir

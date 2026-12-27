@@ -11,11 +11,6 @@ const FETCH_TIMEOUT: Duration = Duration::from_secs(20);
 const MAX_DOWNLOAD_BYTES: u64 = 32 << 20;
 const PARALLEL_DOWNLOADS: usize = 8;
 
-#[cfg(target_os = "macos")]
-const ROOT_CERTIFICATES: ureq::tls::RootCerts = ureq::tls::RootCerts::WebPki;
-#[cfg(not(target_os = "macos"))]
-const ROOT_CERTIFICATES: ureq::tls::RootCerts = ureq::tls::RootCerts::PlatformVerifier;
-
 /// Loads local files by absolute path or `file:` URL, and web resources over HTTP.
 pub struct Assets {
     agent: OnceLock<ureq::Agent>,
@@ -33,7 +28,7 @@ impl Assets {
             // Ring needs no CMake or assembler, which keeps the engine easy to build for every system.
             #[allow(deprecated)]
             let tls = ureq::tls::TlsConfig::builder()
-                .root_certs(ROOT_CERTIFICATES)
+                .root_certs(ureq::tls::RootCerts::PlatformVerifier)
                 .unversioned_rustls_crypto_provider(Arc::new(rustls::crypto::ring::default_provider()))
                 .build();
             ureq::Agent::config_builder().tls_config(tls).user_agent("invoice-pdf").build().new_agent()
