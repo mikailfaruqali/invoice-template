@@ -4,6 +4,7 @@ namespace Snawbar\InvoiceTemplate\Traits;
 
 use Closure;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
@@ -97,7 +98,7 @@ trait PdfOperations
         $theme = config('snawbar-invoice-template.theme', 'dark');
 
         if ($theme instanceof Closure || is_array($theme)) {
-            $theme = call_user_func($theme, auth()->user());
+            $theme = call_user_func($theme, Auth::user());
         }
 
         return match (TRUE) {
