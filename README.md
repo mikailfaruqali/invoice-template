@@ -4,7 +4,7 @@
 [![Total Downloads](https://img.shields.io/packagist/dt/mikailfaruqali/invoice-template.svg?style=flat-square)](https://packagist.org/packages/mikailfaruqali/invoice-template)
 [![License](https://img.shields.io/packagist/l/mikailfaruqali/invoice-template.svg?style=flat-square)](https://packagist.org/packages/mikailfaruqali/invoice-template)
 
-A powerful Laravel package for generating professional PDF invoices with customizable templates. Features advanced header/footer support, multi-language capabilities, and a comprehensive template management system powered by a fast Go engine that renders with headless Chrome.
+A powerful Laravel package for generating professional PDF invoices with customizable templates. Features advanced header/footer support, multi-language capabilities, and a comprehensive template management system powered by a fast Rust engine that needs no browser.
 
 ## Features
 
@@ -16,7 +16,8 @@ A powerful Laravel package for generating professional PDF invoices with customi
 - **Password-protected content editing** for security
 
 ### 📄 **PDF Generation**
-- **Professional PDF output** using a bundled Go engine and headless Chrome
+- **Professional PDF output** from a single Rust program, with no Chrome or other software to install
+- **Smart shrinking** that fits wide tables on the page while keeping the text as large as possible
 - **Watermarks** stamped over every page with adjustable opacity
 - **Page numbers** with `{PAGENO}` and `{TOPAGE}` in headers and footers
 - **Customizable headers and footers** with Blade template support
@@ -36,7 +37,7 @@ A powerful Laravel package for generating professional PDF invoices with customi
 - **Custom font support** with font directory configuration
 - **Flexible middleware** for route protection
 - **Configurable table names** and route prefixes
-- **Cross-platform engine** (Windows, Linux, macOS on amd64 and arm64)
+- **Cross-platform engine** (Linux on amd64 and arm64, Windows on amd64, macOS on amd64 and arm64)
 
 ### 🔒 **Security**
 - **Password protection** for template content modifications
@@ -50,7 +51,6 @@ A powerful Laravel package for generating professional PDF invoices with customi
 
 - PHP >= 7.4
 - Laravel >= 5.0
-- Google Chrome, Chromium, Microsoft Edge or Brave installed on the server
 
 ### Step 1: Install the Package
 
@@ -66,7 +66,7 @@ Download the engine for your operating system and architecture:
 php artisan invoice-template:install
 ```
 
-It is saved to `storage/invoice-template/invoice-pdf` (`invoice-pdf.exe` on Windows). Use `--force` to reinstall it, or `--tag=` to install a specific release.
+It is one file that runs without anything else installed. It is saved to `storage/invoice-template/invoice-pdf` (`invoice-pdf.exe` on Windows). Use `--force` to reinstall it, or `--tag=` to install a specific release.
 
 Without internet access, install it offline instead:
 
@@ -74,21 +74,19 @@ Without internet access, install it offline instead:
 # from a release archive or binary copied to the server
 php artisan invoice-template:install --path=/path/to/invoice-pdf_linux_amd64.tar.gz
 
-# or build it from the package source (requires Go 1.23+)
+# or build it from a clone of the repository (requires Rust 1.97+)
 php artisan invoice-template:install --build
 ```
 
-Then verify the engine and the browser it will use:
+Then verify that the engine works:
 
 ```bash
 php artisan invoice-template:check
 ```
 
-On a Linux server without a browser, install Chromium first, for example:
+JavaScript in templates does not run, so render charts and other dynamic content on the server, for example as inline SVG.
 
-```bash
-sudo apt-get install chromium
-```
+When you upgrade from a version that printed with Chrome, run `php artisan invoice-template:install --force` to replace the engine. The `chrome` config key is no longer used.
 
 ### Step 3: Publish Assets
 
@@ -108,11 +106,10 @@ php artisan migrate
 
 ### Step 5: Configure the Engine (optional)
 
-The engine and browser are detected automatically. Override them in `config/snawbar-invoice-template.php` when needed:
+The installed engine is used automatically. Override it in `config/snawbar-invoice-template.php` when needed:
 
 ```php
 'binary' => NULL,                 // NULL uses storage/invoice-template/invoice-pdf
-'chrome' => '/usr/bin/chromium',  // NULL auto-detects Chrome, Chromium, Edge or Brave
 'timeout' => 300,
 ```
 
@@ -139,7 +136,6 @@ return [
     
     // PDF engine
     'binary' => NULL,
-    'chrome' => NULL,
     'timeout' => 300,
 ];
 ```
@@ -227,6 +223,17 @@ $pdf = InvoiceTemplate::make()
 ```
 
 Supported options: `page-size`, `page-width`, `page-height`, `orientation`, `margin-top`, `margin-bottom`, `margin-left`, `margin-right`, `header-spacing`, `footer-spacing`, `disable-smart-shrinking`, `zoom`, `watermark-opacity`, `header-first-page-only`, `footer-last-page-only`, `page-number-height` (default `8` mm) and `copies`. The template's own settings take priority over these.
+
+### Smart Shrinking
+
+Content that is wider than the page is made to fit in the gentlest way that works:
+
+1. Content that fits is printed as it is.
+2. Content that is slightly too wide is scaled down, to 90% at the least.
+3. Wider tables are tightened first: headings wrap and cells get less padding. Then the page is scaled by what is still missing.
+4. When only a few lines are left for a last page, the document is scaled by up to 9% to save that page.
+
+Turn it off for a template with the **Disable Smart Shrinking** switch, or with the `disable-smart-shrinking` option.
 
 ### Shared CSS Files
 
@@ -516,8 +523,6 @@ PDF engine not found at [.../storage/invoice-template/invoice-pdf]
 ```
 **Solution:** Run `php artisan invoice-template:install`, then `php artisan invoice-template:check`.
 
-If the check cannot find a browser, install Chrome or Chromium, or set its path in the `chrome` config key.
-
 #### 2. Permission denied when saving PDFs
 ```
 Error: Permission denied
@@ -548,7 +553,7 @@ axios.defaults.headers.common['X-CSRF-TOKEN'] =
 1. **Use template caching** for frequently used templates
 2. **Optimize images** before including in templates
 3. **Minimize CSS and HTML** in templates
-4. **Reference local images and fonts by absolute path** (for example `public_path(...)`); the engine serves them to Chrome without a web request
+4. **Reference local images and fonts by absolute path** (for example `public_path(...)`); the engine reads them without a web request
 
 ## Security Considerations
 
@@ -568,6 +573,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 2. Install dependencies: `composer install`
 3. Run tests: `composer test`
 4. Check code style: `composer pint`
+5. Test the engine: `cargo test --release` in `engine/`; on Windows, `engine/build-release.ps1 <tag>` builds the release archives for every system
 
 ## Changelog
 
@@ -585,6 +591,10 @@ If you discover any security-related issues, please email alanfaruq85@gmail.com 
 ## License
 
 The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+
+## Credits
+
+The PDF engine is built on [Fagus](https://github.com/nforst/fagus) (MIT or Apache-2.0), an HTML and CSS to PDF engine written in Rust.
 
 ## Support
 

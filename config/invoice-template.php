@@ -109,20 +109,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Chrome Executable Path
-    |--------------------------------------------------------------------------
-    | The engine renders with headless Chrome, Chromium, Edge or Brave and
-    | detects an installed browser automatically. Set a path to override it.
-    |
-    | Example:
-    |   'chrome' => '/usr/bin/chromium',
-    |
-    */
-
-    'chrome' => NULL,
-
-    /*
-    |--------------------------------------------------------------------------
     | PDF Generation Timeout
     |--------------------------------------------------------------------------
     |

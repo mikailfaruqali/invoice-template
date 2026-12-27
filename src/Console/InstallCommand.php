@@ -18,7 +18,7 @@ class InstallCommand extends Command
                             {--force : Reinstall the engine even if it already exists}
                             {--tag=latest : GitHub release tag to download}
                             {--path= : Install offline from a local engine binary or release archive}
-                            {--build : Build the engine from the package source with Go}';
+                            {--build : Build the engine from the package source with Rust}';
 
     protected $description = 'Install the PDF engine for this operating system and architecture';
 
@@ -92,16 +92,20 @@ class InstallCommand extends Command
 
     private function build(string $binary): bool
     {
+        $source = dirname(__DIR__, 2) . '/engine';
+        $targetDirectory = sprintf('%s/invoice-pdf-build', sys_get_temp_dir());
+
+        throw_unless(is_dir($source), RuntimeException::class, 'The engine source is not part of the installed package. Clone the repository to build it.');
+
         $process = new Process(
-            ['go', 'build', '-trimpath', '-ldflags=-s -w -X main.Version=local', '-o', $binary, '.'],
-            dirname(__DIR__, 2) . '/bin',
-            ['CGO_ENABLED' => '0'],
+            ['cargo', 'build', '--release', '--locked', '--target-dir', $targetDirectory],
+            $source,
         );
 
-        $process->setTimeout(600);
+        $process->setTimeout(1800);
         $process->mustRun();
 
-        return TRUE;
+        return File::copy(sprintf('%s/release/%s', $targetDirectory, $this->binaryName()), $binary);
     }
 
     private function assetName(): string

@@ -10,7 +10,7 @@ class CheckCommand extends Command
 {
     protected $signature = 'invoice-template:check';
 
-    protected $description = 'Verify that the PDF engine and Chrome are installed and working';
+    protected $description = 'Verify that the PDF engine is installed and working';
 
     public function handle()
     {
@@ -23,12 +23,12 @@ class CheckCommand extends Command
         }
 
         $engine = $this->runEngine([$binary, '--version']);
-        $chrome = $this->runEngine([$binary, '--detect-chrome', ...$this->chromeOption()]);
+        $render = $this->renderSample($binary);
 
         $this->components->twoColumnDetail('PDF engine', $engine['ok'] ? sprintf('%s <fg=gray>%s</>', $engine['output'], $binary) : sprintf('<fg=red>%s</>', $engine['output']));
-        $this->components->twoColumnDetail('Chrome', $chrome['ok'] ? $chrome['output'] : sprintf('<fg=red>%s</>', $chrome['output']));
+        $this->components->twoColumnDetail('Test PDF', $render['ok'] ? 'rendered' : sprintf('<fg=red>%s</>', $render['output']));
 
-        if ($engine['ok'] && $chrome['ok']) {
+        if ($engine['ok'] && $render['ok']) {
             $this->components->info('The PDF engine is ready.');
 
             return self::SUCCESS;
@@ -39,16 +39,14 @@ class CheckCommand extends Command
         return self::FAILURE;
     }
 
-    private function chromeOption(): array
+    private function renderSample(string $binary): array
     {
-        $chrome = config('snawbar-invoice-template.chrome');
-
-        return filled($chrome) ? ['--chrome', $chrome] : [];
+        return $this->runEngine([$binary, '--content', '-', '--output', '-', '--quiet'], '<p>invoice-template</p>');
     }
 
-    private function runEngine(array $command): array
+    private function runEngine(array $command, ?string $input = NULL): array
     {
-        $process = new Process($command);
+        $process = new Process($command, NULL, NULL, $input);
         $process->run();
 
         return [

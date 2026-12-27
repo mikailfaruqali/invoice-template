@@ -20,5 +20,4 @@ yarn-error.log
 /.vscode
 
 /dist
-/bin/invoice-pdf
-/bin/invoice-pdf.exe
+/engine/target

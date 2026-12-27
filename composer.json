@@ -1,13 +1,12 @@
 {
     "name": "mikailfaruqali/invoice-template",
-    "description": "A powerful Laravel package for generating professional PDF invoices with customizable templates. Features advanced header/footer support, multi-language capabilities, and a comprehensive template management system powered by a fast Go engine that renders with headless Chrome.",
+    "description": "A powerful Laravel package for generating professional PDF invoices with customizable templates. Features advanced header/footer support, multi-language capabilities, and a comprehensive template management system powered by a fast Rust engine that needs no browser.",
     "keywords": [
         "laravel",
         "invoice",
         "pdf",
         "template",
-        "chrome",
-        "headless-chrome",
+        "html-to-pdf",
         "invoice-generator",
         "pdf-generation"
     ],

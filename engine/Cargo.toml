@@ -1,0 +1,26 @@
+[package]
+name = "invoice-pdf"
+version = "5.0.0"
+edition = "2024"
+rust-version = "1.97"
+description = "HTML to PDF engine for mikailfaruqali/invoice-template"
+license = "MIT"
+publish = false
+
+[dependencies]
+fagus = { git = "https://github.com/nforst/fagus", tag = "v1.5.1", default-features = false, features = ["parallel"] }
+lopdf = { version = "0.48", default-features = false }
+regex = "1.13"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "gzip"] }
+
+# The certificates of macOS need Apple's SDK to build, so the Mac engine brings its own.
+[target.'cfg(target_os = "macos")'.dependencies]
+ureq = { version = "3.6", default-features = false, features = ["rustls-webpki-roots"] }
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+ureq = { version = "3.6", default-features = false, features = ["platform-verifier"] }
+
+[profile.release]
+opt-level = 3
+strip = true

@@ -386,11 +386,6 @@ trait PdfOperations
                 $command[] = (string) $timeout;
             }
 
-            if (filled($chrome = config('snawbar-invoice-template.chrome'))) {
-                $command[] = '--chrome';
-                $command[] = $chrome;
-            }
-
             foreach (array_filter($documents, 'filled') as $document => $html) {
                 $temporaryFiles[] = $path = $this->createTemporaryFile($html);
                 $command[] = sprintf('--%s', $document);
